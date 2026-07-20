@@ -1,0 +1,4 @@
+"use client";
+import { useState } from "react";
+
+export function MatureWarning(){const [accepted,setAccepted]=useState(false);if(accepted)return null;return <div className="fixed inset-0 z-50 grid place-items-center bg-slate-950/70 p-4 backdrop-blur-sm"><div role="dialog" aria-modal="true" className="max-w-md rounded-xl bg-white p-7 shadow-2xl"><p className="text-sm font-semibold text-red-700">CONTENIDO PARA ADULTOS</p><h2 className="mt-2 text-2xl font-semibold">Antes de continuar</h2><p className="mt-3 text-sm leading-6 text-slate-600">Este título puede incluir violencia, lenguaje u otros contenidos sensibles. Confirma que deseas ver su ficha.</p><div className="mt-6 flex gap-3"><button onClick={()=>setAccepted(true)} className="rounded-lg bg-slate-950 px-4 py-2 text-sm font-semibold text-white">Continuar</button><button onClick={()=>history.back()} className="rounded-lg border px-4 py-2 text-sm font-semibold">Volver</button></div></div></div>}
