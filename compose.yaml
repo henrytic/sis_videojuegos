@@ -15,7 +15,7 @@ services:
       SUPABASE_SERVICE_ROLE_KEY: ${SUPABASE_SERVICE_ROLE_KEY:?Debes configurar SUPABASE_SERVICE_ROLE_KEY}
       STEAM_WEB_API_KEY: ${STEAM_WEB_API_KEY:-}
     ports:
-      - "${APP_PORT:-3001}:3000"
+      - "${APP_PORT:-3000}:3000"
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
       interval: 30s
