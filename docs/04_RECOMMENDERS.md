@@ -37,14 +37,26 @@ Los pesos son hiperparámetros académicos y deben justificarse/evaluarse, no tr
 ### Restricciones duras actuales
 
 - Juego `published`.
+- Producto activo, publicado y comprable en la región del usuario.
+- Precio activo en el país y moneda del usuario.
 - No comprado.
 - No ocultado.
-- Precio dentro del máximo cuando existe precio.
+- Precio dentro del mínimo/máximo cuando existe una preferencia.
 - Idioma compatible cuando el catálogo declara idiomas.
+- Al menos una plataforma elegida compatible cuando el usuario declara plataformas.
+- Contenido adulto excluido para menores con fecha de nacimiento conocida.
 
 ### Score online actual
 
-Se combinan coincidencias ponderadas de género, tag, plataforma, modo, característica, descuento y popularidad logarítmica. El objetivo es responder inmediatamente al onboarding.
+`get_knowledge_recommendations()` evalúa todo el catálogo publicado y aplica las
+restricciones antes de ordenar. Se combinan pesos explícitos de género y tag con la
+relevancia del catálogo, plataforma primaria/secundaria, modos, características y una
+bonificación pequeña por descuento. La popularidad normalizada se usa solo como
+desempate con peso `0.10`, de modo que no sustituye la afinidad declarada.
+
+La misma RPC es la fuente canónica para serving online, entrenamiento híbrido y
+evaluación temporal. El pipeline offline recibe también el conjunto de candidatos
+elegibles y no puede reintroducir juegos que incumplen restricciones.
 
 Razones:
 
@@ -52,6 +64,8 @@ Razones:
 - `KNOWLEDGE_MATCH`.
 - `KNOWLEDGE_BUDGET` preparado para explicaciones.
 - `POPULAR_FALLBACK` si no hay coincidencia.
+
+`reason_data` conserva componentes, coincidencias concretas y restricciones aplicadas.
 
 ## 4. Basado en contenido
 
@@ -147,20 +161,19 @@ La razón visible se elige por el componente dominante, pero `reason_data.compon
 
 Actual:
 
-- Holdout del último evento positivo por usuario.
-- Precision@K.
-- Recall@K.
-- NDCG@K.
+- Leave-one-out temporal del último ítem positivo nuevo por usuario.
+- Entrenamiento ALS aislado dentro de la evaluación, sin leer rankings materializados.
+- Eliminación del ítem objetivo y eventos posteriores del conjunto de entrenamiento.
+- Comparación de popularidad, conocimiento, contenido, colaborativo e híbrido con el mismo split.
+- Precision@K, Recall@K, NDCG@K, MRR@K y cobertura de catálogo.
 
 Pendiente:
 
-- Cobertura de catálogo.
 - Diversidad intra-lista usando embeddings.
 - Novedad/serendipia.
 - Popularity bias.
 - Métricas separadas cold/warm users.
 - Intervalos de confianza.
-- Comparación por estrategia con el mismo split temporal.
 
 ## 10. Evaluación online/A-B
 

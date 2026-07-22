@@ -73,7 +73,17 @@ Después de cada migración:
 3. Reiniciar `pnpm dev` si cambió una interfaz consumida por Next.js.
 4. Probar la ruta afectada.
 
-Última migración esperada: `202607200003_cart_read_model.sql`.
+Última migración esperada: `202607220002_knowledge_worker_access.sql`.
+
+Después de aplicarla y refrescar el schema cache de Supabase, verificar la RPC en
+modo de solo lectura:
+
+```powershell
+py -3.14 scripts/verify_knowledge_recommender.py
+```
+
+La salida informa cuántos juegos son elegibles para un usuario de prueba y valida
+orden, ausencia de duplicados y presencia de explicaciones.
 
 ## 6. Primera importación Steam
 
@@ -94,6 +104,27 @@ Escalado gradual:
 ```powershell
 py -3 scripts/import_steam.py --limit 500 --scan-limit 1500 --delay 0.25
 ```
+
+Importacion masiva recomendada (precios reales PE/PEN y escrituras por lotes):
+
+```powershell
+py -3.14 -u scripts/import_steam_bulk.py --limit 5000 --scan-limit 7000 --workers 4 --delay 1.5
+```
+
+Despues de validar el lote de 5 000, se puede ampliar el catalogo con otro rango
+usando el `cursor_appid` registrado en `steam_import_runs`:
+
+```powershell
+py -3.14 -u scripts/import_steam_bulk.py --limit 5000 --scan-limit 7000 --start-appid CURSOR_ANTERIOR --workers 4 --delay 1.5
+```
+
+`import_steam_bulk.py` omite juegos de pago cuando Steam no devuelve un precio
+real para Peru en PEN. No crea precios sinteticos. Descarga detalles con concurrencia
+limitada, conserva `.cache/steam` y normaliza juegos, productos, precios, generos,
+categorias, empresas, plataformas, idiomas, modos, caracteristicas, requisitos y medios
+mediante escrituras por lotes. Use entre 1 y 8 workers; 4 es el valor recomendado.
+`--delay` es un intervalo global entre llamadas, no una pausa independiente por worker;
+1.5 segundos es el valor conservador recomendado para cargas prolongadas.
 
 No saltar directamente a 10 000. Medir llamadas, fallos, almacenamiento, tiempo y calidad.
 
@@ -184,7 +215,17 @@ Produce:
 py -3 scripts/evaluate_recommender.py --k 10
 ```
 
-Usa el último evento positivo como holdout temporal. Reporta usuarios evaluados, Precision@K, Recall@K y NDCG@K. No usar una partición aleatoria si se pretende medir comportamiento futuro.
+Usa el último ítem positivo nuevo de cada usuario como holdout temporal. El ítem
+objetivo, sus exposiciones previas y todos los eventos posteriores se excluyen del
+entrenamiento. El script entrena un ALS nuevo en memoria y nunca consulta
+`user_recommendations`, evitando que el dato de prueba participe en el modelo evaluado.
+
+Compara popularidad, conocimiento, contenido, colaborativo e híbrido sobre el mismo
+split. Reporta Precision@K, Recall@K, NDCG@K, MRR@K y cobertura. La popularidad se
+calcula exclusivamente desde el conjunto de entrenamiento y las preferencias explícitas
+se filtran por su fecha de creación respecto al holdout. El catálogo y los embeddings
+usan su estado actual porque aún no existen snapshots históricos de catálogo. El
+protocolo es temporal por usuario, no un único corte cronológico global.
 
 ## 12. Pago ficticio
 

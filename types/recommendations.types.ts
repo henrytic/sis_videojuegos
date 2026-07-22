@@ -1,4 +1,5 @@
 import type { RecommendationSource } from "@/types/database.types";
+import type { Json } from "@/types/database.types";
 
 export type RecommendationItem = {
   gameId: string;
@@ -12,6 +13,7 @@ export type RecommendationItem = {
   source: RecommendationSource;
   reasonCode: string;
   reason: string;
+  reasonData?: Json;
   requestId?: string | null;
   position?: number;
 };

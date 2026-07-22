@@ -11,6 +11,8 @@ Orden de migraciones del repositorio:
 3. `202607200001_auth_onboarding_hardening.sql`: estado de onboarding y guardado atómico.
 4. `202607200002_security_guards.sql`: tamaños de snapshots y cuenta activa para pedidos.
 5. `202607200003_cart_read_model.sql`: RPC plana de lectura del carrito.
+6. `202607220001_knowledge_recommender.sql`: recomendador de conocimiento canónico sobre todo el catálogo.
+7. `202607220002_knowledge_worker_access.sql`: acceso exclusivo de workers `service_role` para evaluar usuarios.
 
 ## 2. Extensiones y esquemas
 
@@ -191,6 +193,8 @@ La demo guarda una licencia legible `HTSG-DEMO-...` dentro de metadata del entit
 - `checkout_simulated()`: transacción de compra académica.
 - `save_onboarding_preferences()` y `get_my_account_context()`.
 - `record_interaction()` y `apply_interaction_score()`.
+- `get_knowledge_recommendations()`: ranking por conocimiento con restricciones de catálogo, región y usuario.
+- `get_knowledge_recommendations_for_user()`: puente exclusivo para scripts con `service_role`/`sb_secret_`.
 - `match_games()`, `similar_games()`, `get_recommendations()`.
 - Triggers de rating, historial de precios, `updated_at` y outbox.
 

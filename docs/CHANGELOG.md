@@ -1,5 +1,15 @@
 # Registro de cambios
 
+## 2026-07-22 — Recomendador basado en conocimiento
+
+- Nueva RPC canónica `get_knowledge_recommendations()` sobre todo el catálogo publicado.
+- Restricciones de producto, región, moneda, presupuesto, idioma, plataforma, edad, propiedad y ocultamiento.
+- Pesos explícitos y explicaciones con componentes y coincidencias concretas.
+- API sin límite previo de 300 candidatos.
+- Entrenamiento y evaluación reutilizan el mismo score y la misma máscara de elegibilidad.
+- Índice parcial para exclusiones por ocultamiento.
+- RPC separada de workers para claves `sb_secret_`, sin ampliar el acceso de usuarios autenticados.
+
 ## 2026-07-20 — Carrito, catálogo enriquecido y documentación
 
 - Diagnosticado carrito: el ítem existía, la lectura fallaba por relación PostgREST ambigua.

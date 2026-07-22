@@ -1,6 +1,6 @@
 # Handoff técnico — HENRYTIC STORE GAME
 
-Última actualización: 2026-07-20. Este documento es el punto de entrada para cualquier desarrollador o nuevo chat que continúe el proyecto.
+Última actualización: 2026-07-22. Este documento es el punto de entrada para cualquier desarrollador o nuevo chat que continúe el proyecto.
 
 ## 1. Objetivo del sistema
 
@@ -27,10 +27,14 @@ Funciona:
 - Scripts de importación Steam, backfill, embeddings, ALS y evaluación.
 - RLS, comprobación de cuenta activa, idempotencia y cabeceras web de seguridad.
 
-Estado de datos observado el 2026-07-20:
+Estado de datos observado el 2026-07-22:
 
-- 100 juegos publicados y 100 productos activos.
-- 100 precios activos para Perú/PEN.
+- 5 118 juegos publicados y 5 118 productos activos.
+- 5 118 precios reales activos para Perú/PEN.
+- 12 865 relaciones juego–género y 33 513 juego–etiqueta.
+- 8 988 relaciones de plataforma, 10 521 de idioma, 9 995 de modo y 23 922 de características.
+- El recomendador de conocimiento canónico evalúa todo el catálogo y aplica restricciones mediante `get_knowledge_recommendations()`.
+- Todavía existen 0 embeddings y 0 recomendaciones materializadas; contenido/ALS/híbrido son los siguientes pasos.
 - 708 capturas.
 - 131 relaciones juego–género y 745 juego–etiqueta.
 - Antes del backfill: 0 plataformas, 0 idiomas, 0 embeddings y 0 recomendaciones materializadas.
@@ -50,18 +54,18 @@ Solución:
 
 ## 4. Acciones obligatorias después de obtener este código
 
-1. Aplicar todas las migraciones pendientes en orden. La última es `202607200003_cart_read_model.sql`.
+1. Aplicar todas las migraciones pendientes en orden. La última es `202607220002_knowledge_worker_access.sql`.
 2. Reiniciar Next.js.
 3. Ejecutar el backfill desde caché:
 
 ```powershell
-py -3 scripts/backfill_cached_catalog.py --limit 100
+py -3.14 scripts/backfill_cached_catalog.py --limit 10000
 ```
 
 4. Generar embeddings:
 
 ```powershell
-py -3 scripts/generate_embeddings.py --limit 100
+py -3.14 scripts/generate_embeddings.py --limit 10000
 ```
 
 5. Crear varias cuentas de prueba, completar gustos diferentes y producir interacciones.
